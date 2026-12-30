@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------
+#  DocVerify — project-root hardening.
+#
+#  RECOMMENDED: point the vhost DocumentRoot at the `public/` folder and
+#  the application URLs become /index.php, /verify.php, ...
+#
+#  If you must serve from the project root instead, this file:
+#    * blocks direct HTTP access to app/, storage/ and database/ (defence in depth),
+#    * redirects the bare root to /public/ so the site is still reachable.
+# ---------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve the application out of /public when the docroot is the project root.
+    RewriteRule ^$ public/ [R=302,L]
+
+    # Also block private folders when the project sits in a subfolder such as /DocVerify/.
+    RewriteRule ^(app|storage|database|bin|tests|docs)(/|$) - [R=404,L]
+</IfModule>
+
+# Never expose the application code, uploads, schema or CLI tools.
+RedirectMatch 404 ^/(app|storage|database|bin|tests|docs)/
+
+<FilesMatch "(^\.|\.sql$|\.md$|\.log$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+php_flag display_errors off
+
+
+
+SetEnv DEMO_SHOW_OTP true
+
+
+
+
+
+
+SetEnv IDENTITY_API_URL http://127.0.0.1:8082
+SetEnv IDENTITY_API_KEY 756c989239d0639fca74d30f121cf7c497b04da7c1b1704c
+
+SetEnv EMPLOYMENT_API_URL http://127.0.0.1:8083
+SetEnv EMPLOYMENT_API_KEY ae5e34d08c41b7758f3f09dc2cf8dfe70b9e617d7c6d0434
+
+# BEGIN local issuer
+SetEnv EDU_API_URL http://127.0.0.1:8081
+SetEnv ALLOW_HTTP true
+SetEnv EDUCATIONAL_API_KEY 4f97f0e9d013504032ca813880fbe765b1ee714c70519ee7
+# END local issuer
+
+SetEnv FINANCIAL_API_URL http://127.0.0.1:8084
+SetEnv FINANCIAL_API_KEY bc11f1c878dd745e0cb1e4b8944da88809578947292af40a
